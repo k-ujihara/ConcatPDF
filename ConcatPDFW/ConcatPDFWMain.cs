@@ -567,14 +567,7 @@ namespace Ujihara.ConcatPDF
 				this.fileListBox1.HeaderDirectory.Width = 120;
 			}
 
-			try
-			{
-				this.Width = (int)concatpdf.GetValue("WindowWidth");
-				this.Height = (int)concatpdf.GetValue("WindowHeight");
-			}
-			catch (Exception)
-			{
-			}
+			SetWindowSize(concatpdf.GetValue("WindowWidth"), concatpdf.GetValue("WindowHeight"));
 
 			try
 			{
@@ -871,6 +864,19 @@ namespace Ujihara.ConcatPDF
 			{
 				ErrorMessage.Show(ee);
 			}
+		}
+
+		/// <summary>
+		/// Sets the saved size, or the default size at the first launch.
+		/// The size in the resources cannot be used, because it is scaled before the window is shown.
+		/// </summary>
+		private void SetWindowSize(object savedWidth, object savedHeight)
+		{
+			if (savedWidth is int && savedHeight is int)
+				this.Size = new Size((int)savedWidth, (int)savedHeight);
+			else
+				this.ClientSize = new Size(600, 400);
+			MainWindow_Resize(this, EventArgs.Empty);
 		}
 
 		private void MainWindow_Resize(object sender, System.EventArgs e)
