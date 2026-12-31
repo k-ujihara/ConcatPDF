@@ -1,6 +1,6 @@
 Sorry this file is written in Japanese. English summary is written in the following page. Please check it.
 
-	http://kazuyaujihara.github.io/ConcatPDF/en/
+	https://github.com/k-ujihara/ConcatPDF
 
 
  ソフト名 ：ConcatPDF
@@ -11,8 +11,8 @@ Sorry this file is written in Japanese. English summary is written in the follow
   公開日  ：2004-01-14
   更新日  ：2026-12-31
 ソフト種別：フリーソフト
-    HP    ：http://kazuyaujihara.github.io/ConcatPDF/
- サポート ：https://github.com/kazuyaujihara/ConcatPDF/issues
+    HP    ：https://github.com/k-ujihara/ConcatPDF
+ サポート ：https://github.com/k-ujihara/ConcatPDF/issues
 ライセンス：GPL
 
 説明

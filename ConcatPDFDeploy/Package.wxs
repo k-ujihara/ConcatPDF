@@ -26,8 +26,8 @@
     <Icon Id="ConcatPDF.ico" SourceFile="..\ConcatPDFW\images\ConcatPDF.ico" />
     <Property Id="ARPPRODUCTICON" Value="ConcatPDF.ico" />
     <Property Id="ARPCONTACT" Value="Kazuya Ujihara" />
-    <Property Id="ARPHELPLINK" Value="https://kazuyaujihara.github.io/ConcatPDF" />
-    <Property Id="ARPURLINFOABOUT" Value="https://kazuyaujihara.github.io/" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/k-ujihara/ConcatPDF" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/k-ujihara" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="ConcatPDF">
