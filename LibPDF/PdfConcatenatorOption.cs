@@ -81,10 +81,13 @@ namespace Ujihara.PDF
             }
         }
 
+        /// <summary>
+        /// Returns the page size for images, or null if the page is as large as the image. Landscape is ignored then.
+        /// </summary>
         public Rectangle GetBounds()
         {
             Rectangle pageSize = this.pageSize;
-            if (this.Landscape)
+            if (pageSize != null && this.Landscape)
                 pageSize = pageSize.Rotate();
             return pageSize;
         }

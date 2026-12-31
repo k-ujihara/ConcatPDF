@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
+using System.Linq;
 using iTextSharp.text.pdf;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Ujihara.PDF;
@@ -131,6 +132,91 @@ namespace Ujihara.ConcatPDF.Tests
 
             using (var image = Image.FromFile(InDir("o.tif")))
                 Assert.AreEqual(expected, image.GetFrameCount(FrameDimension.Page));
+        }
+
+        private static Dictionary<string, object> Bookmark(string title, int page, params Dictionary<string, object>[] kids)
+        {
+            var bookmark = new Dictionary<string, object> { { "Title", title } };
+            if (page > 0)
+            {
+                bookmark["Action"] = "GoTo";
+                bookmark["Page"] = page + " Fit";
+            }
+            if (kids.Length > 0)
+                bookmark["Kids"] = new List<Dictionary<string, object>>(kids);
+            return bookmark;
+        }
+
+        /// <summary>Returns bookmarks as "title:page(kids)".</summary>
+        private static string Describe(IList<Dictionary<string, object>> bookmarks)
+        {
+            if (bookmarks == null)
+                return "";
+            return string.Join(",", bookmarks.Select(b =>
+                b["Title"] + (b.ContainsKey("Page") ? ":" + ((string)b["Page"]).Split(' ')[0] : "")
+                + (b.ContainsKey("Kids") ? "(" + Describe((IList<Dictionary<string, object>>)b["Kids"]) + ")" : "")));
+        }
+
+        [TestMethod]
+        public void SplitKeepsNestedBookmarks()
+        {
+            var path = InDir("b.pdf");
+            using (var stream = File.Create(path))
+            {
+                var reader = new PdfReader(MakePdf("a", 4));
+                var stamper = new PdfStamper(reader, stream);
+                stamper.Outlines = new List<Dictionary<string, object>>
+                {
+                    Bookmark("A", 1, Bookmark("A1", 1), Bookmark("A2", 2, Bookmark("A2a", 3))),
+                    Bookmark("B", 0, Bookmark("B1", 3)),
+                };
+                stamper.Close();
+                reader.Close();
+            }
+
+            var files = new PdfSplitter().Split(path, InDir("out"));
+
+            Assert.AreEqual("a1|a2|a3|a4", string.Join("|", files.Select(f => PagesOf(f))));
+            var bookmarks = files.Select(f =>
+            {
+                var reader = new PdfReader(f);
+                try
+                {
+                    return Describe(SimpleBookmark.GetBookmark(reader));
+                }
+                finally
+                {
+                    reader.Close();
+                }
+            });
+            // Parents on other pages are kept without a destination. B never had one, so it is kept on every page.
+            Assert.AreEqual("A:1(A1:1),B|A(A2:1),B|A(A2(A2a:1)),B(B1:1)|B", string.Join("|", bookmarks));
+        }
+
+        [TestMethod]
+        [DataRow("i.png", false, false, 173, 123)]
+        [DataRow("i.png", false, true, 173, 123)]
+        [DataRow("i.tif", false, true, 173, 123)]
+        [DataRow("i.png", true, false, 595, 842)]
+        [DataRow("i.png", true, true, 842, 595)]
+        [DataRow("i.tif", true, true, 842, 595)]
+        public void ImagePageSize(string name, bool a4, bool landscape, int width, int height)
+        {
+            using (var bitmap = new Bitmap(100, 50))
+            {
+                bitmap.SetResolution(72, 72);
+                bitmap.Save(InDir(name), name.EndsWith("png") ? ImageFormat.Png : ImageFormat.Tiff);
+            }
+            var option = new PdfConcatenatorOption { Landscape = landscape };
+            if (a4)
+                option.SetPageSize(iTextSharp.text.PageSize.A4);
+
+            var reader = new PdfReader(Concatenate(InDir(name), null, option));
+            Assert.AreEqual(1, reader.NumberOfPages);
+            var size = reader.GetPageSizeWithRotation(1);
+            reader.Close();
+            Assert.AreEqual(width, size.Width, 1);
+            Assert.AreEqual(height, size.Height, 1);
         }
 
         [TestMethod]

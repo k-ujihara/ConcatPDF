@@ -87,7 +87,7 @@ namespace Ujihara.PDF
                     IList<Dictionary<string, object>> bookmark = null;
                     if (bookmarks != null)
                     {
-                        bookmark = new List<Dictionary<string, object>>(bookmarks);
+                        bookmark = CopyBookmarks(bookmarks);
                         int[] rs;
                         rs = new int[4];
                         rs[0] = 1;
@@ -124,6 +124,23 @@ namespace Ujihara.PDF
             {
                 reader.Close();
             }
+        }
+
+        /// <summary>
+        /// Copies bookmarks including nested ones, because EliminatePages and ShiftPageNumbers modify them.
+        /// </summary>
+        private static IList<Dictionary<string, object>> CopyBookmarks(IList<Dictionary<string, object>> bookmarks)
+        {
+            var copied = new List<Dictionary<string, object>>();
+            foreach (var bookmark in bookmarks)
+            {
+                var copy = new Dictionary<string, object>(bookmark);
+                object kids;
+                if (copy.TryGetValue("Kids", out kids))
+                    copy["Kids"] = CopyBookmarks((IList<Dictionary<string, object>>)kids);
+                copied.Add(copy);
+            }
+            return copied;
         }
 
         public string[] Split(string pdfFile, string splittedPdfFilesDir)
