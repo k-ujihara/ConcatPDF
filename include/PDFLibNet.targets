@@ -1,0 +1,35 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Origin of PDFLibNet.dll. It is downloaded, verified and extracted under "packages" by the build.
+       To update: change the version and the SHA-256 of the zip file (shown on the GitHub release page). -->
+  <PropertyGroup>
+    <PDFLibNetVersion>2.1.0.0</PDFLibNetVersion>
+    <PDFLibNetSha256>92a97f9f40d4a5f63368783b85af1d37c56924cfaef7e6fd12d33e0f7fcd2323</PDFLibNetSha256>
+    <PDFLibNetZipName>PDFLibNet-$(PDFLibNetVersion)-x64.zip</PDFLibNetZipName>
+    <PDFLibNetUrl>https://github.com/k-ujihara/PDFLibNet/releases/download/v$(PDFLibNetVersion)/$(PDFLibNetZipName)</PDFLibNetUrl>
+    <PDFLibNetDir>$(MSBuildThisFileDirectory)..\packages\PDFLibNet.$(PDFLibNetVersion)-x64\</PDFLibNetDir>
+    <PDFLibNetZip>$(PDFLibNetDir)$(PDFLibNetZipName)</PDFLibNetZip>
+    <!-- Written last, so an interrupted extraction or a changed hash is extracted again. -->
+    <PDFLibNetMarker>$(PDFLibNetDir)$(PDFLibNetSha256).extracted</PDFLibNetMarker>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="PDFLibNet, Version=2.0.0.0, Culture=neutral, PublicKeyToken=26d87f7d66fb2aee, processorArchitecture=AMD64">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>$(PDFLibNetDir)PDFLibNet.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <!-- Runs after the referenced projects are built, so LibPDF and ConcatPDFW do not download at the same time. -->
+  <Target Name="GetPDFLibNet" BeforeTargets="ResolveAssemblyReferences"
+          Condition=" '$(DesignTimeBuild)' != 'true' And (!Exists('$(PDFLibNetMarker)') Or !Exists('$(PDFLibNetDir)PDFLibNet.dll')) ">
+    <DownloadFile SourceUrl="$(PDFLibNetUrl)" DestinationFolder="$(PDFLibNetDir)" DestinationFileName="$(PDFLibNetZipName)"
+                  Retries="3" Condition=" !Exists('$(PDFLibNetZip)') " />
+    <GetFileHash Files="$(PDFLibNetZip)" Algorithm="SHA256" HashEncoding="hex">
+      <Output TaskParameter="Hash" PropertyName="_PDFLibNetActualSha256" />
+    </GetFileHash>
+    <!-- Remove the wrong file so that the next build downloads it again. -->
+    <Delete Files="$(PDFLibNetZip)" Condition=" '$(_PDFLibNetActualSha256)' != '$(PDFLibNetSha256)' " />
+    <Error Condition=" '$(_PDFLibNetActualSha256)' != '$(PDFLibNetSha256)' "
+           Text="SHA-256 of $(PDFLibNetUrl) is $(_PDFLibNetActualSha256), but $(PDFLibNetSha256) is expected." />
+    <Unzip SourceFiles="$(PDFLibNetZip)" DestinationFolder="$(PDFLibNetDir)" OverwriteReadOnlyFiles="true" />
+    <Touch Files="$(PDFLibNetMarker)" AlwaysCreate="true" />
+  </Target>
+</Project>

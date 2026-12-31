@@ -28,6 +28,6 @@ Run the tests (ConcatPDF.Tests) by Test Explorer, or after the build:
 
     vstest.console ConcatPDF.Tests\bin\x64\Release\net48\ConcatPDF.Tests.dll /Platform:x64
 
-"dll/PDFLibNet.dll" is a 64-bit C++/CLI assembly for .NET Framework. It requires the Visual C++ v14 runtime (x64) 14.52 or later. Its source is [PDFLibNet](https://github.com/kazuyaujihara/PDFLibNet).
+"PDFLibNet.dll" is a 64-bit C++/CLI assembly for .NET Framework. The first build downloads it from the [PDFLibNet releases](https://github.com/k-ujihara/PDFLibNet/releases) into the "packages" folder and verifies its SHA-256. The version and the hash are specified in "include/PDFLibNet.targets". It requires the Visual C++ v14 runtime (x64) 14.52 or later.
 
 Copyright 2004-2019 Kazuya Ujihara

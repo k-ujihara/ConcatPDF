@@ -292,4 +292,3 @@ __pycache__/
 *.zip
 *.tmp
 arc_maker/
-!dll/PDFLibNet.dll
