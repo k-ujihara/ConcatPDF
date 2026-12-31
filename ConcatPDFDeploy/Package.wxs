@@ -43,6 +43,7 @@
       <ComponentGroupRef Id="Programs" />
       <ComponentGroupRef Id="Resources" />
       <ComponentGroupRef Id="Documents" />
+      <ComponentGroupRef Id="Licenses" />
       <ComponentRef Id="Shortcuts" />
     </Feature>
 
@@ -83,6 +84,15 @@
       <File Source="..\ConcatPDF-Doc\ConcatPDF.css" />
       <File Source="..\ConcatPDF-Doc\ConcatPDF-readme.txt" />
       <File Source="..\ConcatPDF-Doc\ConcatPDF-History.txt" />
+    </ComponentGroup>
+
+    <!-- License texts of ConcatPDF and of the libraries distributed with it. -->
+    <ComponentGroup Id="Licenses" Directory="INSTALLFOLDER" Subdirectory="licenses">
+      <File Id="License_ConcatPDF" Name="ConcatPDF-LICENSE.txt" Source="..\LICENSE" />
+      <File Id="License_iTextSharp" Subdirectory="iTextSharp" Source="..\packages\iTextSharp.5.5.13\AGPL.txt" />
+      <File Id="Notice_iTextSharp" Subdirectory="iTextSharp" Source="..\packages\iTextSharp.5.5.13\notice.txt" />
+      <File Id="Readme_PDFLibNet" Subdirectory="PDFLibNet" Source="$(PDFLibNetDir)README.txt" />
+      <Files Subdirectory="PDFLibNet" Include="$(PDFLibNetDir)licenses\**" />
     </ComponentGroup>
 
     <Component Id="Shortcuts" Directory="AppMenuFolder" Guid="7B1E0E52-6C1B-4B53-9B0D-6E0B5C0E7A31">

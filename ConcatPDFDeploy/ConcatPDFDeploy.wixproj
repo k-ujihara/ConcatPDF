@@ -1,5 +1,6 @@
 <Project Sdk="WixToolset.Sdk/5.0.2">
   <Import Project="..\include\Installer.props" />
+  <Import Project="..\include\PDFLibNet.targets" />
   <PropertyGroup>
     <OutputType>Package</OutputType>
     <OutputName>ConcatPDF</OutputName>
@@ -9,6 +10,7 @@
     <!-- ICE61: replacing the same version is intended (AllowSameVersionUpgrades). -->
     <SuppressIces>ICE61</SuppressIces>
     <Cultures>en-US</Cultures>
+    <DefineConstants>$(DefineConstants);PDFLibNetDir=$(PDFLibNetDir)</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="WixToolset.Netfx.wixext" Version="5.0.2" />

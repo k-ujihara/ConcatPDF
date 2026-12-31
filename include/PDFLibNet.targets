@@ -11,7 +11,8 @@
     <!-- Written last, so an interrupted extraction or a changed hash is extracted again. -->
     <PDFLibNetMarker>$(PDFLibNetDir)$(PDFLibNetSha256).extracted</PDFLibNetMarker>
   </PropertyGroup>
-  <ItemGroup>
+  <!-- The installer project imports this file only for PDFLibNetDir. -->
+  <ItemGroup Condition=" '$(MSBuildProjectExtension)' == '.csproj' ">
     <Reference Include="PDFLibNet, Version=2.0.0.0, Culture=neutral, PublicKeyToken=26d87f7d66fb2aee, processorArchitecture=AMD64">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>$(PDFLibNetDir)PDFLibNet.dll</HintPath>
