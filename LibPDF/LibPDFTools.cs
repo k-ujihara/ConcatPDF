@@ -145,7 +145,7 @@ namespace Ujihara.PDF
         }
 
         /// <summary>
-        /// Encodes a password for RC4 encryption, which only supports PDFDocEncoding.
+        /// Encodes a password for RC4 and 128-bit AES encryption, which only support PDFDocEncoding.
         /// </summary>
         /// <exception cref="ArgumentException">The password has a character which cannot be encoded.</exception>
         public static byte[] GetPasswordBytes(string password)
@@ -154,6 +154,25 @@ namespace Ujihara.PDF
             if (PdfEncodings.ConvertToString(bytes, PdfObject.TEXT_PDFDOCENCODING) != password)
                 throw new ArgumentException("The password contains characters which cannot be used in PDF passwords. Use alphabets, digits and symbols.");
             return bytes;
+        }
+
+        /// <summary>
+        /// Encodes a password for encryption by the method.
+        /// </summary>
+        /// <exception cref="ArgumentException">The password cannot be used for the method.</exception>
+        public static byte[] GetPasswordBytes(string password, PdfEncryptionMethod method)
+        {
+            // 256-bit AES uses UTF-8 up to 127 bytes, but this library opens files with PDFDocEncoding.
+            // Only ASCII is the same in both.
+            if (method == PdfEncryptionMethod.AES_256)
+            {
+                foreach (var c in password)
+                    if (c < ' ' || c > '~')
+                        throw new ArgumentException("Only alphabets, digits and symbols can be used in passwords for 256-bit AES.");
+                if (password.Length > 127)
+                    throw new ArgumentException("Passwords for 256-bit AES have to be 127 characters or less.");
+            }
+            return GetPasswordBytes(password);
         }
 
         public static byte[] GetBytes(string url)

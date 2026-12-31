@@ -68,7 +68,7 @@
 				<td>Save concatenated PDF file as <samp>file-name</samp>.</td>
 			</tr>
 			<tr>
-				<td width="40%"><samp>/security {128|40} {user-password|&quot;&quot;} 
+				<td width="40%"><samp>/security {aes256|aes128|128|40} {user-password|&quot;&quot;} 
 				{master-password|&quot;&quot;} {permission}...</samp>
 					<p style="MARGIN-LEFT:2em; TEXT-INDENT:0px"><samp>
 					permissions := ( printing | modify-contents | copy | 
@@ -76,21 +76,24 @@
 					degraded-printing )</samp></p>
 				</td>
 				<td>Security setting.<br />
+					<samp>aes256</samp> --- 256-bit AES (Acrobat 9.0 or later)<br />
+					<samp>aes128</samp> --- 128-bit AES (Acrobat 7.0 or later)<br />
 					<samp>128</samp> --- 128-bit RC4<br />
 					<samp>40</samp> --- 40-bit RC4<br />
+					RC4 is weak. Use it only for old viewers. Passwords for aes256 have to be ASCII characters.<br />
 					<samp>printing </samp>--- Allow to print.<br />
 					<samp>modify-contents </samp>---&nbsp; Allow to modify.<br />
 					<samp>copy </samp>--- Allow to copy or extract.<br />
 					<samp>modify-annotations </samp>--- Allow to add or modify 
 				annotations or form fields.<br />
 					<samp>fill-in </samp>--- Allow to input form field and 
-				signature. (128-bit RC4 only)<br />
+				signature. (Not for 40-bit RC4)<br />
 					<samp>screen-readers </samp>--- Allow to enable 
-				accessibility. (128-bit RC4 only)<br />
+				accessibility. (Not for 40-bit RC4)<br />
 					<samp>assembly </samp>--- Allow to modify document assembly. 
-				(128-bit RC4 only)<br />
+				(Not for 40-bit RC4)<br />
 					<samp>degraded-printing </samp>--- Allow to print degraded 
-				mode. (128-bit RC4 only)</td>
+				mode. (Not for 40-bit RC4)</td>
 			</tr>
 			<tr>
 				<td>

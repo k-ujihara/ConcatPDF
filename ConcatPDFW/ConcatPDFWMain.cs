@@ -798,7 +798,7 @@ namespace Ujihara.ConcatPDF
 		private void menuItemDocumentSecurity_Click(object sender, System.EventArgs e)
 		{
 			EncryptOptionDialog dlg = new EncryptOptionDialog();
-			dlg.EncryptionLength = encryptInfo.encryptionLength;
+			dlg.EncryptionMethod = encryptInfo.method;
 			dlg.UserPassword = encryptInfo.userPassword;
 			dlg.MasterPassword = encryptInfo.ownerPassword;
 			dlg.Permissions = encryptInfo.permissions;
@@ -808,7 +808,7 @@ namespace Ujihara.ConcatPDF
 			
 				encryptInfo.ownerPassword = dlg.MasterPassword;
 				encryptInfo.userPassword = dlg.UserPassword;
-				encryptInfo.encryptionLength = dlg.EncryptionLength;
+				encryptInfo.method = dlg.EncryptionMethod;
 				encryptInfo.permissions = dlg.Permissions;
 			}
 		}

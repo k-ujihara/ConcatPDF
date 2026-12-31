@@ -44,7 +44,7 @@ namespace Ujihara.ConcatPDF
 				"  /add-outlines    Add file names as outline.\n" +
 				"  /fitting ( XYZ | Fit | FitB )   Set how to fit on a destination page.\n" +
 				"  /copy-outlines    Copy bookmarks from the original file.\n" +
-				"  /security {128|40} {user-password|\"} {master-password|\"} {permission}...\n" +
+				"  /security {aes256|aes128|128|40} {user-password|\"} {master-password|\"} {permission}...\n" +
 				"    permission := ( printing | modify-contents | copy | modify-annotations | fill-in | screen-readers | assembly | degraded-printing\n" +
 				"  /viewer {preference}...    Set viewer preferences.\n" +
 				"    preference := ( page-layout-single-page | page-layout-continuous | page-layout-continuous-facing-left | page-layout-continuous-facing-right | page-mode-use-none | page-mode-use-outlines | page-mode-use-thumbs | page-mode-full-screen | hide-toolbar hide-menubar | hide-window-UI | fit-window | center-window )\n" +
@@ -139,10 +139,10 @@ namespace Ujihara.ConcatPDF
 					}
 					else if (parm == "/security") 
 					{
-						string len = args[i++];
+						string method = args[i++];
 						string userPass = args[i++];
 						string ownerPass = args[i++];
-						encryptInfo = new PdfEncryptInfo(int.Parse(len), userPass, ownerPass, 0);
+						encryptInfo = new PdfEncryptInfo(PdfEncryptInfo.ParseMethod(method), userPass, ownerPass, 0);
 						for (; i < args.Length; i++) 
 						{
 							string p = args[i].ToLower();
