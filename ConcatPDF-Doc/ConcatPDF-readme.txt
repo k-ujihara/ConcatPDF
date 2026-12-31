@@ -5,11 +5,11 @@ Sorry this file is written in Japanese. English summary is written in the follow
 
  ソフト名 ：ConcatPDF
    機能   ：PDFファイルの結合
-ファイル名：ConcatPDF-1.4.0.zip
-  対応OS  ：Windows 7/8/10
+ファイル名：ConcatPDF-???.zip
+  対応OS  ：Windows 10/11 (64ビット版のみ)
   作成者  ：氏原　一哉　(Kazuya UJIHARA)
   公開日  ：2004-01-14
-  更新日  ：2019-05-14
+  更新日  ：2026-12-31
 ソフト種別：フリーソフト
     HP    ：http://kazuyaujihara.github.io/ConcatPDF/
  サポート ：https://github.com/kazuyaujihara/ConcatPDF/issues
@@ -31,6 +31,6 @@ CUI バージョンと GUI バージョンがあります。
 
 インストール方法
 
-　ConcatPDF-???.zip の中の Setup.exe を実行する。
+　ConcatPDF-???.zip の中の ConcatPDFSetup.exe を実行する。
 
-Copyright(c) UJIHARA Kazuya 2004-2019. All rights reserved.
+Copyright(c) UJIHARA Kazuya 2004-2026. All rights reserved.

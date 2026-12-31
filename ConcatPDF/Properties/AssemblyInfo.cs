@@ -7,6 +7,5 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Kazuya Ujihara")]
 [assembly: AssemblyProduct("ConcatPDF")]
-[assembly: AssemblyCopyright("Copyright (c) 2004-2017 Kazuya Ujihara. All rights reserved.")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]

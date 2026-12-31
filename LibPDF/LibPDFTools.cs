@@ -144,6 +144,18 @@ namespace Ujihara.PDF
             return reader;
         }
 
+        /// <summary>
+        /// Encodes a password for RC4 encryption, which only supports PDFDocEncoding.
+        /// </summary>
+        /// <exception cref="ArgumentException">The password has a character which cannot be encoded.</exception>
+        public static byte[] GetPasswordBytes(string password)
+        {
+            var bytes = PdfEncodings.ConvertToBytes(password, PdfObject.TEXT_PDFDOCENCODING);
+            if (PdfEncodings.ConvertToString(bytes, PdfObject.TEXT_PDFDOCENCODING) != password)
+                throw new ArgumentException("The password contains characters which cannot be used in PDF passwords. Use alphabets, digits and symbols.");
+            return bytes;
+        }
+
         public static byte[] GetBytes(string url)
         {
             return LibPDFTools.GetBytes(LibPDFTools.ToUri(url));

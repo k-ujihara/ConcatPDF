@@ -119,9 +119,20 @@ namespace Ujihara.ConcatPDF
 
 		public static void Decrypt(string EncryptedFileName, string DecryptedFileName, string Password)
 		{
-			PdfReader reader = new PdfReader(EncryptedFileName, Encoding.ASCII.GetBytes(Password));
-			PdfStamper stamper = new PdfStamper(reader, new FileStream(DecryptedFileName, FileMode.Create, FileAccess.Write));
-			stamper.Close();
+			using (AtomicOutputFile output = new AtomicOutputFile(DecryptedFileName))
+			{
+				PdfReader reader = new PdfReader(EncryptedFileName, LibPDFTools.GetPasswordBytes(Password));
+				try
+				{
+					PdfStamper stamper = new PdfStamper(reader, output.Stream);
+					stamper.Close();
+				}
+				finally
+				{
+					reader.Close();
+				}
+				output.Commit();
+			}
 		}
 	}
 }

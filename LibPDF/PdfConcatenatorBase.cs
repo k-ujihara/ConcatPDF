@@ -58,22 +58,26 @@ namespace Ujihara.PDF
             this.viewerPreference = viewerPreference;
         }
 
+        /// <summary>
+        /// Releases resources without throwing. Call <see cref="Close"/> to finish the output and to know whether it succeeded.
+        /// </summary>
         public virtual void Dispose()
         {
-            if (document != null)
+            try
             {
-                try
-                {
-                    document.Close();
-                }
-                catch (Exception)
-                { }
+                Close();
             }
+            catch (Exception)
+            { }
         }
 
-        public void Close()
+        /// <summary>
+        /// Finishes the output. Most of the document is written here, so exceptions mean that the output is broken.
+        /// </summary>
+        public virtual void Close()
         {
-            this.Dispose();
+            if (document != null)
+                document.Close();
         }
     }
 }

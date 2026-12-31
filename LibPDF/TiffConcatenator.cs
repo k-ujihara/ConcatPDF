@@ -92,7 +92,6 @@ namespace Ujihara.PDF
                                     }
                                 }
                                 SaveAddTiffPage(pageBuffer);
-                                pageBuffer.Dispose();
 
                                 currPageNum++;
                             }
@@ -133,6 +132,9 @@ namespace Ujihara.PDF
             }
         }
 
+        /// <summary>
+        /// Adds a page. This takes the ownership of the image: the first one is used until Close.
+        /// </summary>
         private void SaveAddTiffPage(System.Drawing.Image backbuffer2)
         {
             if (currPageNum == 0)
@@ -154,12 +156,26 @@ namespace Ujihara.PDF
 
         public virtual void Close()
         {
-            backbuffer.SaveAdd(encoderParameters_Flush);
+            if (backbuffer == null)
+                return;
+            using (var image = backbuffer)
+            {
+                backbuffer = null;
+                image.SaveAdd(encoderParameters_Flush);
+            }
         }
 
+        /// <summary>
+        /// Releases resources without throwing. Call <see cref="Close"/> to finish the output.
+        /// </summary>
         public void Dispose()
         {
-            this.Close();
+            try
+            {
+                this.Close();
+            }
+            catch (Exception)
+            { }
         }
     }
 }

@@ -1,0 +1,10 @@
+<Project>
+  <!-- Reads major.minor.build of AssemblyVersion in VersionInfo.cs for the WiX projects. -->
+  <PropertyGroup>
+    <ProductVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText(`$(MSBuildThisFileDirectory)VersionInfo.cs`)), `(?&lt;=AssemblyVersion\(")\d+\.\d+\.\d+`))</ProductVersion>
+    <DefineConstants>$(DefineConstants);ProductVersion=$(ProductVersion)</DefineConstants>
+  </PropertyGroup>
+  <Target Name="CheckProductVersion" BeforeTargets="BeforeBuild">
+    <Error Condition=" '$(ProductVersion)' == '' " Text="AssemblyVersion was not found in include\VersionInfo.cs." />
+  </Target>
+</Project>

@@ -590,6 +590,19 @@ namespace Ujihara.ConcatPDF
 			}
 			else
 			{
+				if (EncryptionLength > 0)
+				{
+					try
+					{
+						Ujihara.PDF.LibPDFTools.GetPasswordBytes(UserPassword);
+						Ujihara.PDF.LibPDFTools.GetPasswordBytes(MasterPassword);
+					}
+					catch (ArgumentException ex)
+					{
+						MessageBox.Show(ex.Message);
+						return;
+					}
+				}
 				this.DialogResult = DialogResult.OK;
 			}
 		}

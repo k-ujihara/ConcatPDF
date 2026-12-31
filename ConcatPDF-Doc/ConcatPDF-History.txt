@@ -1,5 +1,17 @@
 ConcatPDF history
 
+2.0.0 (2026-12-31)
+		64-bit Windows only. 32-bit Windows is no longer supported.
+		Migrate to .NET Framework 4.8.
+		New installer (ConcatPDFSetup.exe).
+		License texts are installed in the "licenses" folder.
+		Pages can be turned in the preview window.
+		Errors in writing PDF files are reported.
+		Existing output files are kept when ConcatPDF or DecryptPDF fails.
+		Passwords which cannot be used in PDF are rejected instead of being changed to "?".
+		Fixed page ranges such as "3,1" and "5-2".
+		Fixed TIFF output from PDF files, and saving as both PDF and TIFF.
+		Fixed opening files given as command line arguments of the GUI version.
 1.4.0 (2019-05-14)
 		Migrate to .NET Framework 4.6.1 and update iText library
 1.3.3 (2018-01-28)
@@ -91,4 +103,4 @@ ConcatPDF history
 1.0.1
 	The first release.
 
-Copyright(c) 2004-2019 Kazuya Ujihara <ujihara.jp>. All rights reserved.
+Copyright(c) 2004-2026 Kazuya Ujihara <ujihara.jp>. All rights reserved.

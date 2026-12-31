@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.Text;
 using System.Windows.Forms;
 
@@ -16,87 +17,199 @@ namespace Ujihara.ConcatPDF
     {
         PDFLibNet.PDFWrapper pdfDoc = new PDFLibNet.PDFWrapper("");
         string currentUrlOfPdf = null;
+        bool isPdf;
+        int pageCount;
+        int currentPage;    // 1-based
+        int wheelDelta;
         public ListenPasswordWithFileNameHandler QueryPassword;
 
         public PreviewForm()
         {
             InitializeComponent();
+            UpdateNavigation();
         }
 
+        /// <summary>
+        /// Shows the first page of a PDF or image file.
+        /// </summary>
         public void LoadImage(string url, ref byte[] password)
         {
             if (currentUrlOfPdf == url)
                 return;
 
-            var bytes = LibPDFTools.GetBytes(url);
-            var ms = new MemoryStream(bytes);
-
-            Image pageBuffer;
-            switch (LibPDFTools.GetImageFileType(bytes))
+            Clear();
+            try
             {
-                case ImageFileType.PDF:
-                    byte[] newPassword = password;
-                L100:
-                    try
-                    {
-                        if (newPassword != null)
-                            pdfDoc.OwnerPassword = Encoding.ASCII.GetString(newPassword);
-                        pdfDoc.LoadPDF(url);
-                        password = newPassword;
-                    }
-                    catch (SecurityException se)
-                    {
-                        if (QueryPassword == null)
-                            throw se;
-                        if (QueryPassword != null)
-                        {
-                            newPassword = QueryPassword(url);
-                            if (newPassword == null)
-                                throw se;
-                            
-                            goto L100;
-                        }
-                    }
-
-                    pdfDoc.CurrentPage = 1;
-                    pdfDoc.CurrentX = 0;
-                    pdfDoc.CurrentY = 0;
-                    pdfDoc.RenderDPI = 72;
-                    using (var oPictureBox = new PictureBox())
-                    {
-                        pdfDoc.RenderPage(oPictureBox.Handle);
-
-                        pageBuffer = new Bitmap(pdfDoc.PageWidth, pdfDoc.PageHeight);
-                        pdfDoc.ClientBounds = new System.Drawing.Rectangle(0, 0, pdfDoc.PageWidth, pdfDoc.PageHeight);
-                        using (var g = Graphics.FromImage(pageBuffer))
-                        {
-                            var hdc = g.GetHdc();
-                            pdfDoc.DrawPageHDC(hdc);
-                            g.ReleaseHdc();
-                        }
-                    }
-                    break;
-                default:
-                    pageBuffer = System.Drawing.Image.FromStream(ms);
-                    break;
+                var bytes = LibPDFTools.GetBytes(url);
+                isPdf = LibPDFTools.GetImageFileType(bytes) == ImageFileType.PDF;
+                if (isPdf)
+                {
+                    LoadPdf(url, ref password);
+                    pageCount = pdfDoc.PageCount;
+                }
+                else
+                {
+                    // The stream has to be kept open while the image is used.
+                    var image = Image.FromStream(new MemoryStream(bytes));
+                    pictureBox.Image = image;
+                    // Pages of TIFF. Other formats, including animated GIF, have one page.
+                    pageCount = Array.IndexOf(image.FrameDimensionsList, FrameDimension.Page.Guid) >= 0
+                        ? image.GetFrameCount(FrameDimension.Page) : 1;
+                }
+                ShowPage(1);
+                currentUrlOfPdf = url;
             }
-            LoadImage(pageBuffer, url);
-            GC.Collect();
+            catch (Exception)
+            {
+                Clear();
+                throw;
+            }
         }
 
-        public void LoadImage(System.Drawing.Image image, string originalUrl)
+        private void LoadPdf(string url, ref byte[] password)
         {
+            byte[] newPassword = password;
+            while (true)
+            {
+                try
+                {
+                    if (newPassword != null)
+                        pdfDoc.OwnerPassword = iTextSharp.text.pdf.PdfEncodings.ConvertToString(newPassword, iTextSharp.text.pdf.PdfObject.TEXT_PDFDOCENCODING);
+                    if (!pdfDoc.LoadPDF(url))
+                        throw new IOException("Cannot open " + url);
+                    password = newPassword;
+                    return;
+                }
+                catch (SecurityException)
+                {
+                    if (QueryPassword == null)
+                        throw;
+                    newPassword = QueryPassword(url);
+                    if (newPassword == null)
+                        throw;
+                }
+            }
+        }
+
+        private void Clear()
+        {
+            SetImage(null);
+            currentUrlOfPdf = null;
+            pageCount = 0;
+            currentPage = 0;
+            wheelDelta = 0;
+            UpdateNavigation();
+        }
+
+        private void SetImage(Image image)
+        {
+            var oldImage = pictureBox.Image;
             pictureBox.Image = image;
-            currentUrlOfPdf = originalUrl; //unknown
+            if (oldImage != null)
+                oldImage.Dispose();
         }
 
-        public void LoadImage(System.Drawing.Image image)
+        /// <summary>
+        /// Shows a page. Page numbers out of the file are changed to the first or the last page.
+        /// </summary>
+        private void ShowPage(int page)
         {
-            LoadImage(image, null);
+            page = Math.Max(1, Math.Min(page, pageCount));
+            if (pageCount == 0 || page == currentPage)
+                return;
+
+            if (isPdf)
+            {
+                SetImage(RenderPdfPage(page));
+            }
+            else if (pageCount > 1)
+            {
+                pictureBox.Image.SelectActiveFrame(FrameDimension.Page, page - 1);
+                pictureBox.Invalidate();
+            }
+            currentPage = page;
+            UpdateNavigation();
+        }
+
+        private Image RenderPdfPage(int page)
+        {
+            pdfDoc.CurrentPage = page;
+            pdfDoc.CurrentX = 0;
+            pdfDoc.CurrentY = 0;
+            pdfDoc.RenderDPI = 72;
+            using (var oPictureBox = new PictureBox())
+            {
+                pdfDoc.RenderPage(oPictureBox.Handle);
+
+                var pageBuffer = new Bitmap(pdfDoc.PageWidth, pdfDoc.PageHeight);
+                pdfDoc.ClientBounds = new System.Drawing.Rectangle(0, 0, pdfDoc.PageWidth, pdfDoc.PageHeight);
+                using (var g = Graphics.FromImage(pageBuffer))
+                {
+                    var hdc = g.GetHdc();
+                    pdfDoc.DrawPageHDC(hdc);
+                    g.ReleaseHdc();
+                }
+                return pageBuffer;
+            }
+        }
+
+        private void UpdateNavigation()
+        {
+            pageLabel.Text = pageCount == 0 ? "" : currentPage + " / " + pageCount;
+            previousButton.Enabled = currentPage > 1;
+            nextButton.Enabled = currentPage < pageCount;
+        }
+
+        private void previousButton_Click(object sender, EventArgs e)
+        {
+            ShowPage(currentPage - 1);
+        }
+
+        private void nextButton_Click(object sender, EventArgs e)
+        {
+            ShowPage(currentPage + 1);
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            switch (keyData)
+            {
+                case Keys.PageUp:
+                case Keys.Left:
+                case Keys.Up:
+                    ShowPage(currentPage - 1);
+                    return true;
+                case Keys.PageDown:
+                case Keys.Right:
+                case Keys.Down:
+                    ShowPage(currentPage + 1);
+                    return true;
+                case Keys.Home:
+                    ShowPage(1);
+                    return true;
+                case Keys.End:
+                    ShowPage(pageCount);
+                    return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            base.OnMouseWheel(e);
+            // Touch pads send fractions of a notch.
+            wheelDelta += e.Delta;
+            int notches = wheelDelta / SystemInformation.MouseWheelScrollDelta;
+            if (notches != 0)
+            {
+                wheelDelta -= notches * SystemInformation.MouseWheelScrollDelta;
+                ShowPage(currentPage - notches);
+            }
         }
 
         private void PreviewForm_FormClosed(object sender, FormClosedEventArgs e)
         {
+            SetImage(null);
             pdfDoc.Dispose();
         }
     }
