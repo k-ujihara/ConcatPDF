@@ -20,7 +20,7 @@ Requirements:
 
 Open "ConcatPDF.sln", select the "x64" platform and build all. Only 64-bit Windows is supported.
 
-The Release build also creates the installers: "ConcatPDFDeploy/bin/x64/Release/ConcatPDF.msi" and "ConcatPDFSetup/bin/x64/Release/ConcatPDFSetup.exe". The latter also installs .NET Framework 4.8 and the Visual C++ runtime if they are missing. To build from the command line:
+The Release build also creates the installers: "ConcatPDFDeploy/bin/x64/Release/ConcatPDF.msi" and "ConcatPDFSetup/bin/x64/Release/ConcatPDFSetup.exe". The latter also installs .NET Framework 4.8 and the Visual C++ runtime if they are missing. "ConcatPDFDeploy/bin/x64/Release/ConcatPDF-{version}-bin.zip" is for users without administrator rights: extract it and run "ConcatPDFW.exe" (GUI) or "ConcatPDF.exe" (CUI). It is only created if the C++ build tools (MSVC 14.52 or later) are installed in Visual Studio. To build from the command line:
 
     msbuild ConcatPDF.sln -restore -p:RestorePackagesConfig=true -p:Configuration=Release -p:Platform=x64
 
