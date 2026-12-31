@@ -3,7 +3,7 @@
      xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
   <Bundle Name="ConcatPDF $(ProductVersion)" Manufacturer="Kazuya Ujihara" Version="$(ProductVersion)"
           UpgradeCode="5D0C2B0E-2F0A-4C0B-8E55-0B7C3C1F6A92" IconSourceFile="..\ConcatPDFW\images\ConcatPDF.ico"
-          HelpUrl="https://kazuyaujihara.github.io/ConcatPDF" AboutUrl="https://kazuyaujihara.github.io/">
+          HelpUrl="https://github.com/k-ujihara/ConcatPDF" AboutUrl="https://github.com/k-ujihara">
     <BootstrapperApplication>
       <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LicenseUrl="" />
     </BootstrapperApplication>

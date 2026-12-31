@@ -1,5 +1,9 @@
 ConcatPDF history
 
+2.0.1 (2026-12-31)
+		Nested outlines are kept when PDF files are split.
+		Fixed an error with landscape when the page size is not specified.
+		Update links.
 2.0.0 (2026-12-31)
 		64-bit Windows only. 32-bit Windows is no longer supported.
 		Migrate to .NET Framework 4.8.
