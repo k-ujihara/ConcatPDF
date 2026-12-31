@@ -1,5 +1,8 @@
 ConcatPDF history
 
+2.1.0 (2026-12-31)
+		128-bit and 256-bit AES encryption.
+		Encrypted files are no longer locked after they are shown in the preview window.
 2.0.1 (2026-12-31)
 		Nested outlines are kept when PDF files are split.
 		Fixed an error with landscape when the page size is not specified.

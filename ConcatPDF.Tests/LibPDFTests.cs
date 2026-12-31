@@ -97,7 +97,7 @@ namespace Ujihara.ConcatPDF.Tests
         [TestMethod]
         public void PasswordWhichCannotBeEncodedIsRejected()
         {
-            var info = new PdfEncryptInfo(128, "u", "ひみつ", 0);
+            var info = new PdfEncryptInfo(PdfEncryptionMethod.RC4_128, "u", "ひみつ", 0);
             var file = MakePdf("a", 1);
             Assert.ThrowsExactly<ArgumentException>(() => Concatenate(file, info, new PdfConcatenatorOption()));
         }
@@ -107,7 +107,7 @@ namespace Ujihara.ConcatPDF.Tests
         [DataRow("caf\u00e9")]
         public void EncryptsWithPassword(string password)
         {
-            var pdf = Concatenate(MakePdf("a", 2), new PdfEncryptInfo(128, "u", password, 0), new PdfConcatenatorOption());
+            var pdf = Concatenate(MakePdf("a", 2), new PdfEncryptInfo(PdfEncryptionMethod.RC4_128, "u", password, 0), new PdfConcatenatorOption());
             Assert.AreEqual("a1,a2", PagesOf(pdf, password));
             Assert.ThrowsExactly<iTextSharp.text.exceptions.BadPasswordException>(() => PagesOf(pdf, "caf?"));
         }

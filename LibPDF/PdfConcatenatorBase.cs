@@ -27,29 +27,19 @@ namespace Ujihara.PDF
         protected Document document = null;
         protected Stream outStream = null;
 
-        protected bool encryptionStrength;
+        protected PdfEncryptionMethod encryptionMethod;
         protected String userPassword = null;
         protected String ownerPassword = null;
         protected int permissions = 0;
         protected int viewerPreference = 0;
 
-        protected void Setup(Stream outStream, int encryptionLength, string userPassword, string ownerPassword, int permissions, int viewerPreference)
+        protected void Setup(Stream outStream, PdfEncryptionMethod encryptionMethod, string userPassword, string ownerPassword, int permissions, int viewerPreference)
         {
             this.outStream = outStream;
 
-            if (encryptionLength != 0)
+            this.encryptionMethod = encryptionMethod;
+            if (encryptionMethod != PdfEncryptionMethod.None)
             {
-                switch (encryptionLength)
-                {
-                    case 40:
-                        this.encryptionStrength = PdfWriter.STRENGTH40BITS;
-                        break;
-                    case 128:
-                        this.encryptionStrength = PdfWriter.STRENGTH128BITS;
-                        break;
-                    default:
-                        throw new ArgumentException("Illegal encryption strength (" + encryptionLength + ").");
-                }
                 this.userPassword = userPassword;
                 this.ownerPassword = ownerPassword;
                 this.permissions = permissions;

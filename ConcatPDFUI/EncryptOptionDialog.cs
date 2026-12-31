@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Windows.Forms;
 
 using iTextSharp.text.pdf;
+using Ujihara.PDF;
 
 namespace Ujihara.ConcatPDF
 {
@@ -21,6 +22,8 @@ namespace Ujihara.ConcatPDF
 		private System.Windows.Forms.RadioButton radioNoSecurity;
 		private System.Windows.Forms.RadioButton radio40bitRC4;
 		private System.Windows.Forms.RadioButton radio128bitRC4;
+		private System.Windows.Forms.RadioButton radio128bitAES;
+		private System.Windows.Forms.RadioButton radio256bitAES;
 		private System.Windows.Forms.CheckBox checkPrinting;
 		private System.Windows.Forms.CheckBox checkModifyContent;
 		private System.Windows.Forms.CheckBox checkCopy;
@@ -79,6 +82,8 @@ namespace Ujihara.ConcatPDF
 			this.groupBox1 = new System.Windows.Forms.GroupBox();
 			this.radio128bitRC4 = new System.Windows.Forms.RadioButton();
 			this.radio40bitRC4 = new System.Windows.Forms.RadioButton();
+			this.radio128bitAES = new System.Windows.Forms.RadioButton();
+			this.radio256bitAES = new System.Windows.Forms.RadioButton();
 			this.checkPrinting = new System.Windows.Forms.CheckBox();
 			this.checkModifyContent = new System.Windows.Forms.CheckBox();
 			this.checkCopy = new System.Windows.Forms.CheckBox();
@@ -210,7 +215,7 @@ namespace Ujihara.ConcatPDF
 			this.radioNoSecurity.Text = resources.GetString("radioNoSecurity.Text");
 			this.radioNoSecurity.TextAlign = ((System.Drawing.ContentAlignment)(resources.GetObject("radioNoSecurity.TextAlign")));
 			this.radioNoSecurity.Visible = ((bool)(resources.GetObject("radioNoSecurity.Visible")));
-			this.radioNoSecurity.CheckedChanged += new System.EventHandler(this.radioSecurityRC4_CheckedChanged);
+			this.radioNoSecurity.CheckedChanged += new System.EventHandler(this.radioSecurity_CheckedChanged);
 			// 
 			// groupBox1
 			// 
@@ -218,6 +223,8 @@ namespace Ujihara.ConcatPDF
 			this.groupBox1.AccessibleName = resources.GetString("groupBox1.AccessibleName");
 			this.groupBox1.Anchor = ((System.Windows.Forms.AnchorStyles)(resources.GetObject("groupBox1.Anchor")));
 			this.groupBox1.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("groupBox1.BackgroundImage")));
+			this.groupBox1.Controls.Add(this.radio256bitAES);
+			this.groupBox1.Controls.Add(this.radio128bitAES);
 			this.groupBox1.Controls.Add(this.radio128bitRC4);
 			this.groupBox1.Controls.Add(this.radio40bitRC4);
 			this.groupBox1.Controls.Add(this.radioNoSecurity);
@@ -258,7 +265,7 @@ namespace Ujihara.ConcatPDF
 			this.radio128bitRC4.Text = resources.GetString("radio128bitRC4.Text");
 			this.radio128bitRC4.TextAlign = ((System.Drawing.ContentAlignment)(resources.GetObject("radio128bitRC4.TextAlign")));
 			this.radio128bitRC4.Visible = ((bool)(resources.GetObject("radio128bitRC4.Visible")));
-			this.radio128bitRC4.CheckedChanged += new System.EventHandler(this.radioSecurityRC4_CheckedChanged);
+			this.radio128bitRC4.CheckedChanged += new System.EventHandler(this.radioSecurity_CheckedChanged);
 			// 
 			// radio40bitRC4
 			// 
@@ -284,7 +291,25 @@ namespace Ujihara.ConcatPDF
 			this.radio40bitRC4.Text = resources.GetString("radio40bitRC4.Text");
 			this.radio40bitRC4.TextAlign = ((System.Drawing.ContentAlignment)(resources.GetObject("radio40bitRC4.TextAlign")));
 			this.radio40bitRC4.Visible = ((bool)(resources.GetObject("radio40bitRC4.Visible")));
-			this.radio40bitRC4.CheckedChanged += new System.EventHandler(this.radioSecurityRC4_CheckedChanged);
+			this.radio40bitRC4.CheckedChanged += new System.EventHandler(this.radioSecurity_CheckedChanged);
+			// 
+			// radio128bitAES
+			// 
+			this.radio128bitAES.Location = ((System.Drawing.Point)(resources.GetObject("radio128bitAES.Location")));
+			this.radio128bitAES.Name = "radio128bitAES";
+			this.radio128bitAES.Size = ((System.Drawing.Size)(resources.GetObject("radio128bitAES.Size")));
+			this.radio128bitAES.TabIndex = ((int)(resources.GetObject("radio128bitAES.TabIndex")));
+			this.radio128bitAES.Text = resources.GetString("radio128bitAES.Text");
+			this.radio128bitAES.CheckedChanged += new System.EventHandler(this.radioSecurity_CheckedChanged);
+			// 
+			// radio256bitAES
+			// 
+			this.radio256bitAES.Location = ((System.Drawing.Point)(resources.GetObject("radio256bitAES.Location")));
+			this.radio256bitAES.Name = "radio256bitAES";
+			this.radio256bitAES.Size = ((System.Drawing.Size)(resources.GetObject("radio256bitAES.Size")));
+			this.radio256bitAES.TabIndex = ((int)(resources.GetObject("radio256bitAES.TabIndex")));
+			this.radio256bitAES.Text = resources.GetString("radio256bitAES.Text");
+			this.radio256bitAES.CheckedChanged += new System.EventHandler(this.radioSecurity_CheckedChanged);
 			// 
 			// checkPrinting
 			// 
@@ -583,19 +608,19 @@ namespace Ujihara.ConcatPDF
 
 		private void buttonOK_Click(object sender, System.EventArgs e)
 		{
-			if (EncryptionLength > 0 && editMasterPassword.Text == "") 
+			if (EncryptionMethod != PdfEncryptionMethod.None && editMasterPassword.Text == "") 
 			{
 				MessageBox.Show("Master password is required.");
 				editMasterPassword.Focus();
 			}
 			else
 			{
-				if (EncryptionLength > 0)
+				if (EncryptionMethod != PdfEncryptionMethod.None)
 				{
 					try
 					{
-						Ujihara.PDF.LibPDFTools.GetPasswordBytes(UserPassword);
-						Ujihara.PDF.LibPDFTools.GetPasswordBytes(MasterPassword);
+						LibPDFTools.GetPasswordBytes(UserPassword, EncryptionMethod);
+						LibPDFTools.GetPasswordBytes(MasterPassword, EncryptionMethod);
 					}
 					catch (ArgumentException ex)
 					{
@@ -607,7 +632,7 @@ namespace Ujihara.ConcatPDF
 			}
 		}
 
-		private void radioSecurityRC4_CheckedChanged(object sender, System.EventArgs e)
+		private void radioSecurity_CheckedChanged(object sender, System.EventArgs e)
 		{
 			bool b = !radioNoSecurity.Checked;
 			checkDocumentAssembly.Visible= b;
@@ -644,26 +669,34 @@ namespace Ujihara.ConcatPDF
 			}
 		}
 
-		public int EncryptionLength
+		public PdfEncryptionMethod EncryptionMethod
 		{
 			get 
 			{
-				if (radio40bitRC4.Checked) return 40;
-				if (radio128bitRC4.Checked) return 128; 
-				return 0;
+				if (radio40bitRC4.Checked) return PdfEncryptionMethod.RC4_40;
+				if (radio128bitRC4.Checked) return PdfEncryptionMethod.RC4_128;
+				if (radio128bitAES.Checked) return PdfEncryptionMethod.AES_128;
+				if (radio256bitAES.Checked) return PdfEncryptionMethod.AES_256;
+				return PdfEncryptionMethod.None;
 			}
 			set
 			{
 				switch (value)
 				{
-					case 0:
+					case PdfEncryptionMethod.None:
 						radioNoSecurity.Checked = true;
 						break;
-					case 40:
+					case PdfEncryptionMethod.RC4_40:
 						radio40bitRC4.Checked = true;
 						break;
-					case 128:
+					case PdfEncryptionMethod.RC4_128:
 						radio128bitRC4.Checked = true;
+						break;
+					case PdfEncryptionMethod.AES_128:
+						radio128bitAES.Checked = true;
+						break;
+					case PdfEncryptionMethod.AES_256:
+						radio256bitAES.Checked = true;
 						break;
 					default:
 						throw new ArgumentException();

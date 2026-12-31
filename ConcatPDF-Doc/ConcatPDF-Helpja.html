@@ -62,15 +62,18 @@
 				<td>結合した PDF ファイルを <samp>file-name</samp> というファイル名で保存します。</td>
 			</tr>
 			<tr>
-				<td><samp>/security {128|40} {user-password|&quot;&quot;} {master-password|&quot;&quot;} 
+				<td><samp>/security {aes256|aes128|128|40} {user-password|&quot;&quot;} {master-password|&quot;&quot;} 
 						{permission}...</samp>
 					<p style="MARGIN-LEFT:2em; TEXT-INDENT:0px"><samp>permissions := ( printing | 
 							modify-contents | copy | modify-annotations | fill-in | screen-readers | 
 							assembly | degraded-printing )</samp></p>
 				</td>
 				<td>文書のセキュリティ設定。<br />
+					<samp>aes256</samp> --- 256-bit AES (Acrobat 9.0 以降)<br />
+					<samp>aes128</samp> --- 128-bit AES (Acrobat 7.0 以降)<br />
 					<samp>128</samp> --- 128-bit RC4<br />
 					<samp>40</samp> --- 40-bit RC4<br />
+					RC4 は安全性が低いので、古い閲覧ソフトのためだけに使ってください。aes256 のパスワードには半角の英数字と記号だけを使えます。<br />
 					<samp>printing</samp> --- 印刷の許可<br />
 					<samp>modify-contents</samp> ---&nbsp; 文書の変更の許可<br />
 					<samp>copy</samp> --- コピー、抽出の許可<br />

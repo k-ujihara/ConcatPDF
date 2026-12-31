@@ -52,9 +52,9 @@ namespace Ujihara.PDF
         public PdfConcatenator(Stream outStream, PdfEncryptInfo encryptInfo, int viewerPreference)
         {
             if (encryptInfo == null)
-                Setup(outStream, 0, null, null, 0, viewerPreference);
+                Setup(outStream, PdfEncryptionMethod.None, null, null, 0, viewerPreference);
             else
-                Setup(outStream, encryptInfo.encryptionLength, encryptInfo.userPassword, encryptInfo.ownerPassword, encryptInfo.permissions, viewerPreference);
+                Setup(outStream, encryptInfo.method, encryptInfo.userPassword, encryptInfo.ownerPassword, encryptInfo.permissions, viewerPreference);
         }
 
         public void Append(string url, PageRange[] pageRanges, PdfConcatenatorOption option)
@@ -188,8 +188,28 @@ namespace Ujihara.PDF
 
                 if (ownerPassword != null)
                 {
-                    byte[] bytesUserPassword = userPassword == null ? null : LibPDFTools.GetPasswordBytes(userPassword);
-                    writer.SetEncryption(bytesUserPassword, LibPDFTools.GetPasswordBytes(ownerPassword), permissions, encryptionStrength);
+                    byte[] bytesUserPassword = userPassword == null ? null : LibPDFTools.GetPasswordBytes(userPassword, encryptionMethod);
+                    byte[] bytesOwnerPassword = LibPDFTools.GetPasswordBytes(ownerPassword, encryptionMethod);
+                    switch (encryptionMethod)
+                    {
+                        case PdfEncryptionMethod.RC4_40:
+                            writer.SetEncryption(bytesUserPassword, bytesOwnerPassword, permissions, PdfWriter.STANDARD_ENCRYPTION_40);
+                            break;
+                        case PdfEncryptionMethod.RC4_128:
+                            writer.SetEncryption(bytesUserPassword, bytesOwnerPassword, permissions, PdfWriter.STANDARD_ENCRYPTION_128);
+                            break;
+                        case PdfEncryptionMethod.AES_128:
+                            writer.PdfVersion = PdfWriter.VERSION_1_6;
+                            writer.SetEncryption(bytesUserPassword, bytesOwnerPassword, permissions, PdfWriter.ENCRYPTION_AES_128);
+                            break;
+                        case PdfEncryptionMethod.AES_256:
+                            writer.PdfVersion = PdfWriter.VERSION_1_7;
+                            writer.AddDeveloperExtension(PdfDeveloperExtension.ADOBE_1_7_EXTENSIONLEVEL3);
+                            writer.SetEncryption(bytesUserPassword, bytesOwnerPassword, permissions, PdfWriter.ENCRYPTION_AES_256);
+                            break;
+                        default:
+                            throw new InvalidOperationException();
+                    }
                 }
                 writer.ViewerPreferences = this.viewerPreference;
 

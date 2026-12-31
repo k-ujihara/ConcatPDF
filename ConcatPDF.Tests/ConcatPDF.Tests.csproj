@@ -24,4 +24,5 @@
     <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="System.Windows.Forms" />
   </ItemGroup>
+  <Import Project="..\include\PDFLibNet.targets" />
 </Project>

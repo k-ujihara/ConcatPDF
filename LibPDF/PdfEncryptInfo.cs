@@ -15,25 +15,57 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+using System;
+
 namespace Ujihara.PDF
 {
+    public enum PdfEncryptionMethod
+    {
+        None,
+        RC4_40,
+        RC4_128,
+        AES_128,
+        /// <summary>AES-256 of Acrobat 9 (revision 5), which is the only one iTextSharp 5 supports.</summary>
+        AES_256,
+    }
+
     public class PdfEncryptInfo
     {
         public string ownerPassword { get; set; }
         public string userPassword { get; set; }
-        public int encryptionLength { get; set; }
+        public PdfEncryptionMethod method { get; set; }
         public int permissions { get; set; }
 
         public PdfEncryptInfo()
         {
         }
 
-        public PdfEncryptInfo(int encryptionLength, string userPassword, string ownerPassword, int permissions)
+        public PdfEncryptInfo(PdfEncryptionMethod method, string userPassword, string ownerPassword, int permissions)
         {
-            this.encryptionLength = encryptionLength;
+            this.method = method;
             this.userPassword = userPassword;
             this.ownerPassword = ownerPassword;
             this.permissions = permissions;
+        }
+
+        /// <summary>
+        /// Converts the name used in the command line. The numbers mean RC4 for compatibility.
+        /// </summary>
+        public static PdfEncryptionMethod ParseMethod(string name)
+        {
+            switch (name.ToLowerInvariant())
+            {
+                case "40":
+                    return PdfEncryptionMethod.RC4_40;
+                case "128":
+                    return PdfEncryptionMethod.RC4_128;
+                case "aes128":
+                    return PdfEncryptionMethod.AES_128;
+                case "aes256":
+                    return PdfEncryptionMethod.AES_256;
+                default:
+                    throw new ArgumentException("Unknown encryption method '" + name + "'.");
+            }
         }
     }
 }
