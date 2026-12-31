@@ -5,6 +5,7 @@ ConcatPDF history
 		Migrate to .NET Framework 4.8.
 		New installer (ConcatPDFSetup.exe).
 		License texts are installed in the "licenses" folder.
+		Pages can be turned in the preview window.
 		Errors in writing PDF files are reported.
 		Existing output files are kept when ConcatPDF or DecryptPDF fails.
 		Passwords which cannot be used in PDF are rejected instead of being changed to "?".
