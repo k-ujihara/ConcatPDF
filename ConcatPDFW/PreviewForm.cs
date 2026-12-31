@@ -40,7 +40,7 @@ namespace Ujihara.ConcatPDF
                     try
                     {
                         if (newPassword != null)
-                            pdfDoc.OwnerPassword = Encoding.ASCII.GetString(newPassword);
+                            pdfDoc.OwnerPassword = iTextSharp.text.pdf.PdfEncodings.ConvertToString(newPassword, iTextSharp.text.pdf.PdfObject.TEXT_PDFDOCENCODING);
                         pdfDoc.LoadPDF(url);
                         password = newPassword;
                     }

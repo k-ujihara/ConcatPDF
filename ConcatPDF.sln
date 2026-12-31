@@ -19,6 +19,8 @@ Project("{B7DD6F7E-DEF8-4E67-B5B7-07EF123DB6F0}") = "ConcatPDFDeploy", "ConcatPD
 EndProject
 Project("{B7DD6F7E-DEF8-4E67-B5B7-07EF123DB6F0}") = "ConcatPDFSetup", "ConcatPDFSetup\ConcatPDFSetup.wixproj", "{0E0B3B0F-3C52-4F0B-9E43-5D7B2A1C8F64}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ConcatPDF.Tests", "ConcatPDF.Tests\ConcatPDF.Tests.csproj", "{5B7E1D0A-8C43-4B1E-9C6E-2F1D7A90B3C5}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -55,6 +57,10 @@ Global
 		{0E0B3B0F-3C52-4F0B-9E43-5D7B2A1C8F64}.Debug|x64.ActiveCfg = Debug|x64
 		{0E0B3B0F-3C52-4F0B-9E43-5D7B2A1C8F64}.Release|x64.ActiveCfg = Release|x64
 		{0E0B3B0F-3C52-4F0B-9E43-5D7B2A1C8F64}.Release|x64.Build.0 = Release|x64
+		{5B7E1D0A-8C43-4B1E-9C6E-2F1D7A90B3C5}.Debug|x64.ActiveCfg = Debug|x64
+		{5B7E1D0A-8C43-4B1E-9C6E-2F1D7A90B3C5}.Debug|x64.Build.0 = Debug|x64
+		{5B7E1D0A-8C43-4B1E-9C6E-2F1D7A90B3C5}.Release|x64.ActiveCfg = Release|x64
+		{5B7E1D0A-8C43-4B1E-9C6E-2F1D7A90B3C5}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

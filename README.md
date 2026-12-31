@@ -24,6 +24,10 @@ The Release build also creates the installers: "ConcatPDFDeploy/bin/x64/Release/
 
     msbuild ConcatPDF.sln -restore -p:RestorePackagesConfig=true -p:Configuration=Release -p:Platform=x64
 
+Run the tests (ConcatPDF.Tests) by Test Explorer, or after the build:
+
+    vstest.console ConcatPDF.Tests\bin\x64\Release\net48\ConcatPDF.Tests.dll /Platform:x64
+
 "dll/PDFLibNet.dll" is a 64-bit C++/CLI assembly for .NET Framework. It requires the Visual C++ v14 runtime (x64) 14.52 or later. Its source is [PDFLibNet](https://github.com/kazuyaujihara/PDFLibNet).
 
 Copyright 2004-2019 Kazuya Ujihara

@@ -28,6 +28,8 @@ namespace Ujihara.PDF
     {
         public ListenPasswordHandler QueryPassword = null;
         private bool opened = false;
+        private bool closed = false;
+        private readonly List<PdfReader> copiedReaders = new List<PdfReader>();
         private PdfCopy writer = null;
         private int currPageNum = 1;
         private IList<Dictionary<string, object>> bookmarks = null;
@@ -94,9 +96,20 @@ namespace Ujihara.PDF
                 i = j;
                 thePageRangess.Add(thePageRanges.ToArray());
             }
-            foreach (var prs in thePageRangess)
+            // AppendMain modifies the reader and PdfCopy accepts each reader only once,
+            // so every group after the first one needs its own copy of the unmodified reader.
+            var readers = new List<PdfReader>();
+            readers.Add(reader);
+            for (int i = 1; i < thePageRangess.Count; i++)
             {
-                AppendMain(reader, title, prs, option);
+                var copied = new PdfReader(reader);
+                copiedReaders.Add(copied);
+                readers.Add(copied);
+            }
+
+            for (int i = 0; i < thePageRangess.Count; i++)
+            {
+                AppendMain(readers[i], title, thePageRangess[i], option);
             }
         }
 
@@ -116,8 +129,8 @@ namespace Ujihara.PDF
                     if (start > end)
                     {
                         var temp = start;
-                        end = start;
-                        start = temp;
+                        start = end;
+                        end = temp;
                     }
                     newPageRanges.Add(new PageRange(start, end));
                 }
@@ -131,7 +144,7 @@ namespace Ujihara.PDF
             if (start == 0)
                 start = 1;
             else if (start < 0)
-                start = reader.NumberOfPages + 1 + start;
+                start = Math.Max(1, reader.NumberOfPages + 1 + start);
             else if (start > reader.NumberOfPages)
                 start = reader.NumberOfPages;
             return start;
@@ -175,8 +188,8 @@ namespace Ujihara.PDF
 
                 if (ownerPassword != null)
                 {
-                    byte[] bytesUserPassword = userPassword == null ? null : Encoding.ASCII.GetBytes(userPassword);
-                    writer.SetEncryption(bytesUserPassword, Encoding.ASCII.GetBytes(ownerPassword), permissions, encryptionStrength);
+                    byte[] bytesUserPassword = userPassword == null ? null : LibPDFTools.GetPasswordBytes(userPassword);
+                    writer.SetEncryption(bytesUserPassword, LibPDFTools.GetPasswordBytes(ownerPassword), permissions, encryptionStrength);
                 }
                 writer.ViewerPreferences = this.viewerPreference;
 
@@ -267,20 +280,27 @@ namespace Ujihara.PDF
             return reader;
         }
 
-        public override void Dispose()
+        public override void Close()
         {
-            if (bookmarks != null)
-                writer.Outlines = bookmarks;
-            if (writer != null)
+            if (closed)
+                return;
+            closed = true;
+
+            try
             {
-                try
+                if (writer != null)
                 {
+                    if (bookmarks != null)
+                        writer.Outlines = bookmarks;
                     writer.Close();
                 }
-                catch (Exception)
-                { }
+                base.Close();
             }
-            base.Dispose();
+            finally
+            {
+                foreach (var reader in copiedReaders)
+                    reader.Close();
+            }
         }
     }
 }

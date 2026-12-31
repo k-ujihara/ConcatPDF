@@ -59,6 +59,7 @@ namespace Ujihara.ConcatPDF
 		{
 			ArrayList argArray = new ArrayList(args.Length);
 			int i;
+			AtomicOutputFile output = null;
 
 			try
 			{
@@ -123,10 +124,18 @@ namespace Ujihara.ConcatPDF
 					else if (parm == "/outfile")
 					{
 						string s = args[i++];
+                        if (output != null)
+                        {
+                            output.Dispose();
+                            output = null;
+                        }
                         if (s == "-")
                             concatenatedFileStream = System.Console.OpenStandardOutput();
                         else
-                            concatenatedFileStream = new FileStream(Path.GetFullPath(s), FileMode.Create, FileAccess.Write);
+                        {
+                            output = new AtomicOutputFile(s);
+                            concatenatedFileStream = output.Stream;
+                        }
 					}
 					else if (parm == "/security") 
 					{
@@ -260,14 +269,17 @@ namespace Ujihara.ConcatPDF
                                 readers.Add(reader);
                                 con.Append(reader, Path.GetFileNameWithoutExtension(fileName), pageRanges, appendOption);
                             }
+                            con.Close();
                         }
                         finally
                         {
-                            con.Close();
+                            con.Dispose();
                             concatenatedFileStream.Close();
                             foreach (PdfReader reader in readers)
                                 reader.Close();
                         }
+                        if (output != null)
+                            output.Commit();
                         return 0;
                     }
 				}
@@ -277,6 +289,11 @@ namespace Ujihara.ConcatPDF
 				Console.Write(ee.Message);
 				System.Diagnostics.Debug.WriteLine(ee.StackTrace);
 				return 1;
+			}
+			finally
+			{
+				if (output != null)
+					output.Dispose();
 			}
 
 			//no imput files.

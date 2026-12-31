@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <Platforms>x64</Platforms>
+    <Platform Condition=" '$(Platform)' == '' or '$(Platform)' == 'AnyCPU' ">x64</Platform>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>Ujihara.ConcatPDF.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ConcatPDF\ConcatPDF.csproj" />
+    <ProjectReference Include="..\ConcatPDFUI\ConcatPDFUI.csproj" />
+    <ProjectReference Include="..\ConcatPDFW\ConcatPDFW.csproj" />
+    <ProjectReference Include="..\DecryptPDF\DecryptPDF.csproj" />
+    <ProjectReference Include="..\LibPDF\LibPDF.csproj" />
+    <Reference Include="itextsharp">
+      <HintPath>..\packages\iTextSharp.5.5.13\lib\itextsharp.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+</Project>

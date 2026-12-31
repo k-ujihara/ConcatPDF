@@ -68,6 +68,7 @@
     <Compile Include="..\include\VersionInfo.cs">
       <Link>Properties\VersionInfo.cs</Link>
     </Compile>
+    <Compile Include="AtomicOutputFile.cs" />
     <Compile Include="PageRange.cs" />
     <Compile Include="LibPDFTools.cs" />
     <Compile Include="Margins.cs" />

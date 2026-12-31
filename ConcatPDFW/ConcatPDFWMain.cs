@@ -586,16 +586,23 @@ namespace Ujihara.ConcatPDF
 			{
 			}
 
+            SetupFileListBox();
+
             foreach (var arg in Arguments)
             {
-                this.fileListBox1.AddFile(arg.Trim());
+                try
+                {
+                    this.fileListBox1.AddFile(arg.Trim());
+                }
+                catch (Exception ee)
+                {
+                    ErrorMessage.Show(ee, arg);
+                }
             }
 
 			openFileDialog.InitialDirectory =
 			saveFileDialog.InitialDirectory =
 				Environment.GetFolderPath(Environment.SpecialFolder.Personal);
-
-            SetupFileListBox();
         }
 
         static private string[] imageExts = new string[] 
@@ -695,7 +702,7 @@ namespace Ujihara.ConcatPDF
                     {
                         case 2:
                             ConcatenateAndSaveAsTiff(this.DPI);
-                            File.Copy(concatTempFile, saveFileDialog.FileName, true); 
+                            File.Copy(concatTempTiffFile, saveFileDialog.FileName, true); 
                             break;
                         default:
                             Concatenate();
@@ -721,7 +728,7 @@ namespace Ujihara.ConcatPDF
 
         private void ConcatenateAndSaveAsTiff(float resolution)
         {
-            if (concatTempFile != null) return;
+            if (concatTempTiffFile != null) return;
 
             var files = this.fileListBox1.Files;
             if (files.Count < 1) 
@@ -738,10 +745,11 @@ namespace Ujihara.ConcatPDF
                     {
                         con.Append(filename);
                     }
+                    con.Close();
                 }
             }
 
-            concatTempFile = tempFilename;
+            concatTempTiffFile = tempFilename;
         }
 
 		private void Concatenate()
@@ -767,10 +775,11 @@ namespace Ujihara.ConcatPDF
                     readers.Add(reader);
                     con.Append(reader, Path.GetFileNameWithoutExtension(filename), new[] { new PageRange(1, int.MaxValue) }, concatenatorOption);
 				}
+				con.Close();
 			}
 			finally
 			{
-				con.Close();
+				con.Dispose();
 				outStream.Close();
                 foreach (PdfReader reader in readers)
                     reader.Close();
@@ -779,22 +788,17 @@ namespace Ujihara.ConcatPDF
 			concatTempFile = fileName;
 		}
 
+		// The concatenated result is cached for each output format.
 		private string concatTempFile = null;
+		private string concatTempTiffFile = null;
 		private bool dirty = false;
 
 		private void notifyTouch()
 		{
-			if (concatTempFile != null && System.IO.File.Exists(concatTempFile)) 
-			{
-				try
-				{
-					System.IO.File.Delete(concatTempFile);
-				}
-				catch (Exception)
-				{
-				}
-			}
+			DeleteFSO(concatTempFile);
+			DeleteFSO(concatTempTiffFile);
 			concatTempFile = null;
+			concatTempTiffFile = null;
 			dirty = true;
 		}
 		
@@ -1083,9 +1087,18 @@ namespace Ujihara.ConcatPDF
         {
             PwdQueryDlg dlg = new PwdQueryDlg();
             dlg.FullName = Path.GetFullPath(filename);
-            if (dlg.ShowDialog() != DialogResult.OK)
-                return null;
-            return Encoding.ASCII.GetBytes(dlg.Password);
+            while (dlg.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    return LibPDFTools.GetPasswordBytes(dlg.Password);
+                }
+                catch (ArgumentException ex)
+                {
+                    ErrorMessage.Show(ex);
+                }
+            }
+            return null;
         }
 	}
 

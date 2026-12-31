@@ -336,7 +336,8 @@ namespace Ujihara.ConcatPDF
         {
             var fileListItem = FileListItem.Create(path);
             var fullpath = fileListItem.FullPath;
-            var counter = pagesCounters[Path.GetExtension(fullpath).ToLower()];
+            PagesCounter counter;
+            pagesCounters.TryGetValue(Path.GetExtension(fullpath).ToLowerInvariant(), out counter); // null for unknown types
             if (counter != null)
             {
                 Cursor cursor = this.Cursor;
