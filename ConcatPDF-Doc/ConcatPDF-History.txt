@@ -102,4 +102,4 @@ ConcatPDF history
 1.0.1
 	The first release.
 
-Copyright(c) 2004-2019 Kazuya Ujihara <ujihara.jp>. All rights reserved.
+Copyright(c) 2004-2026 Kazuya Ujihara <ujihara.jp>. All rights reserved.

@@ -33,4 +33,4 @@ CUI バージョンと GUI バージョンがあります。
 
 　ConcatPDF-???.zip の中の ConcatPDFSetup.exe を実行する。
 
-Copyright(c) UJIHARA Kazuya 2004-2019. All rights reserved.
+Copyright(c) UJIHARA Kazuya 2004-2026. All rights reserved.

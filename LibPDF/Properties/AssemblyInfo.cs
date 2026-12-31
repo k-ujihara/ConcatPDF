@@ -7,7 +7,6 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Kazuya Ujihara <ujihara.jp>")]
 [assembly: AssemblyProduct("LibPDF")]
-[assembly: AssemblyCopyright("Copyright © Kazuya Uihara 2004, 2012")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
