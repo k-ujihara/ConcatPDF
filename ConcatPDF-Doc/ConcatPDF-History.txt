@@ -4,6 +4,7 @@ ConcatPDF history
 		64-bit Windows only. 32-bit Windows is no longer supported.
 		Migrate to .NET Framework 4.8.
 		New installer (ConcatPDFSetup.exe).
+		The zip file has all the necessary files, including the Visual C++ runtime.
 		License texts are installed in the "licenses" folder.
 		Pages can be turned in the preview window.
 		Errors in writing PDF files are reported.

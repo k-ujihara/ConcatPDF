@@ -22,4 +22,31 @@
     <ProjectReference Include="..\DecryptPDF\DecryptPDF.csproj" />
     <ProjectReference Include="..\SplitPDF\SplitPDF.csproj" />
   </ItemGroup>
+  <!-- Zip file for users who cannot use the installer. It is made from the files in the MSI, so that nothing is forgotten,
+       and the Visual C++ runtime, which cannot be installed without administrator rights. -->
+  <Target Name="CreateBinaryZip" AfterTargets="Build" Condition=" '$(Configuration)' == 'Release' ">
+    <PropertyGroup>
+      <BinaryZip>$(TargetDir)ConcatPDF-$(ProductVersion)-bin.zip</BinaryZip>
+      <BinaryZipDir>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)zip\</BinaryZipDir>
+      <VCRedistVersionFile>$([MSBuild]::GetVsInstallRoot())\VC\Auxiliary\Build\Microsoft.VCRedistVersion.default.txt</VCRedistVersionFile>
+      <VCRedistVersion>0.0</VCRedistVersion>
+      <VCRedistVersion Condition="Exists('$(VCRedistVersionFile)')">$([System.IO.File]::ReadAllText('$(VCRedistVersionFile)').Trim())</VCRedistVersion>
+    </PropertyGroup>
+    <ItemGroup>
+      <VCRuntime Include="$([MSBuild]::GetVsInstallRoot())\VC\Redist\MSVC\$(VCRedistVersion)\x64\Microsoft.VC*.CRT\msvcp140.dll" />
+      <VCRuntime Include="$([MSBuild]::GetVsInstallRoot())\VC\Redist\MSVC\$(VCRedistVersion)\x64\Microsoft.VC*.CRT\vcruntime140.dll" />
+      <VCRuntime Include="$([MSBuild]::GetVsInstallRoot())\VC\Redist\MSVC\$(VCRedistVersion)\x64\Microsoft.VC*.CRT\vcruntime140_1.dll" />
+    </ItemGroup>
+    <PropertyGroup>
+      <!-- PDFLibNet.dll is linked with MSVC 14.52. -->
+      <HasVCRuntime Condition=" '@(VCRuntime->Count())' == '3' And $([MSBuild]::VersionGreaterThanOrEquals('$(VCRedistVersion)', '14.52')) ">true</HasVCRuntime>
+    </PropertyGroup>
+    <RemoveDir Directories="$(BinaryZipDir)" />
+    <Delete Files="$(BinaryZip)" />
+    <Warning Condition=" '$(HasVCRuntime)' != 'true' "
+             Text="$(BinaryZip) is not created. It requires Visual Studio with the C++ build tools (MSVC 14.52 or later)." />
+    <Exec Condition=" '$(HasVCRuntime)' == 'true' " Command="msiexec.exe /a &quot;$(TargetPath)&quot; /qn TARGETDIR=&quot;$(BinaryZipDir.TrimEnd('\'))&quot;" />
+    <Copy Condition=" '$(HasVCRuntime)' == 'true' " SourceFiles="@(VCRuntime)" DestinationFolder="$(BinaryZipDir)PFiles64\ConcatPDF" />
+    <ZipDirectory Condition=" '$(HasVCRuntime)' == 'true' " SourceDirectory="$(BinaryZipDir)PFiles64\ConcatPDF" DestinationFile="$(BinaryZip)" />
+  </Target>
 </Project>
