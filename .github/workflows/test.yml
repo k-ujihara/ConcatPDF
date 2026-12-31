@@ -1,0 +1,77 @@
+# Builds and tests pull requests to master that are not drafts, and master itself
+name: Test
+
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ['**.md']
+  push:
+    branches: [master]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push stops the run of the previous one
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    # The zip file needs the Visual C++ runtime 14.52 or later, which is in Visual Studio 2026
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+          foreach ($c in 'Release', 'Debug') {
+            & $msbuild ConcatPDF.sln -m -nologo -v:minimal -restore -p:RestorePackagesConfig=true "-p:Configuration=$c" -p:Platform=x64
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+
+      # Tests of the zip file are skipped without it, so it has to be checked here
+      - name: Check that the installers and the zip file are made
+        shell: pwsh
+        run: |
+          foreach ($f in 'ConcatPDFSetup\bin\x64\Release\ConcatPDFSetup.exe', 'ConcatPDFDeploy\bin\x64\Release\ConcatPDF.msi', 'ConcatPDFDeploy\bin\x64\Release\ConcatPDF-*-bin.zip') {
+            if (!(Test-Path $f)) { Write-Host "::error::$f is not found"; exit 1 }
+            Get-Item $f | Select-Object Name, Length
+          }
+
+      - name: Test
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vstest = & $vswhere -latest -find 'Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe' | Select-Object -First 1
+          foreach ($c in 'Release', 'Debug') {
+            & $vstest "ConcatPDF.Tests\bin\x64\$c\net48\ConcatPDF.Tests.dll" /Platform:x64 "/ResultsDirectory:TestResults\$c" /Logger:trx
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+
+      - name: Keep the installers and the zip file
+        uses: actions/upload-artifact@v7
+        with:
+          name: ConcatPDF
+          path: |
+            ConcatPDFSetup/bin/x64/Release/ConcatPDFSetup.exe
+            ConcatPDFDeploy/bin/x64/Release/ConcatPDF.msi
+            ConcatPDFDeploy/bin/x64/Release/ConcatPDF-*-bin.zip
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Keep the test results of a failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: TestResults/**/*.trx
+          if-no-files-found: ignore

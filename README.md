@@ -28,6 +28,8 @@ Run the tests (ConcatPDF.Tests) by Test Explorer, or after the build:
 
     vstest.console ConcatPDF.Tests\bin\x64\Release\net48\ConcatPDF.Tests.dll /Platform:x64
 
+GitHub Actions builds and tests pull requests and the master branch (".github/workflows/test.yml"). The installers and the zip file of each run can be downloaded from its page for 14 days.
+
 "PDFLibNet.dll" is a 64-bit C++/CLI assembly for .NET Framework. The first build downloads it from the [PDFLibNet releases](https://github.com/k-ujihara/PDFLibNet/releases) into the "packages" folder and verifies its SHA-256. The version and the hash are specified in "include/PDFLibNet.targets". It requires the Visual C++ v14 runtime (x64) 14.52 or later.
 
 Copyright 2004-2026 Kazuya Ujihara
