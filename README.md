@@ -13,6 +13,17 @@ GUI version and CUI version are both available.
 
 # How to build
 
-Open "ConcatPDF.sln" by Visual Studio 2017 and build all. PDFLibNet.dll is build by Visual Studio 2017 using [this tree](https://github.com/kazuyaujihara/PDFLibNet/tree/66dd47d7643f2f4631006bebb33592b5390af4d6).
+Requirements:
+
+* Visual Studio 2026 (or 2022) with the ".NET desktop development" workload and the .NET Framework 4.8 targeting pack.
+* [HeatWave](https://marketplace.visualstudio.com/items?itemName=FireGiant.FireGiantHeatWaveDev17) extension, only to open the installer projects in Visual Studio. The WiX Toolset itself is restored from NuGet.
+
+Open "ConcatPDF.sln", select the "x64" platform and build all. Only 64-bit Windows is supported.
+
+The Release build also creates the installers: "ConcatPDFDeploy/bin/x64/Release/ConcatPDF.msi" and "ConcatPDFSetup/bin/x64/Release/ConcatPDFSetup.exe". The latter also installs .NET Framework 4.8 and the Visual C++ runtime if they are missing. To build from the command line:
+
+    msbuild ConcatPDF.sln -restore -p:RestorePackagesConfig=true -p:Configuration=Release -p:Platform=x64
+
+"dll/PDFLibNet.dll" is a 64-bit C++/CLI assembly for .NET Framework. It requires the Visual C++ v14 runtime (x64) 14.52 or later. Its source is [PDFLibNet](https://github.com/kazuyaujihara/PDFLibNet).
 
 Copyright 2004-2019 Kazuya Ujihara

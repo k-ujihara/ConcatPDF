@@ -1,0 +1,18 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <Import Project="..\include\Installer.props" />
+  <PropertyGroup>
+    <OutputType>Bundle</OutputType>
+    <OutputName>ConcatPDFSetup</OutputName>
+    <Platforms>x64</Platforms>
+    <Platform Condition=" '$(Platform)' == '' or '$(Platform)' == 'AnyCPU' ">x64</Platform>
+    <InstallerPlatform>x64</InstallerPlatform>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.BootstrapperApplications.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Netfx.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ConcatPDFDeploy\ConcatPDFDeploy.wixproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <Import Project="..\include\Installer.props" />
+  <PropertyGroup>
+    <OutputType>Package</OutputType>
+    <OutputName>ConcatPDF</OutputName>
+    <Platforms>x64</Platforms>
+    <Platform Condition=" '$(Platform)' == '' or '$(Platform)' == 'AnyCPU' ">x64</Platform>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- ICE61: replacing the same version is intended (AllowSameVersionUpgrades). -->
+    <SuppressIces>ICE61</SuppressIces>
+    <Cultures>en-US</Cultures>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Netfx.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ConcatPDF\ConcatPDF.csproj" />
+    <ProjectReference Include="..\ConcatPDFW\ConcatPDFW.csproj" />
+    <ProjectReference Include="..\DecryptPDF\DecryptPDF.csproj" />
+    <ProjectReference Include="..\SplitPDF\SplitPDF.csproj" />
+  </ItemGroup>
+</Project>

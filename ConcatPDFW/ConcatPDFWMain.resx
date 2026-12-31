@@ -394,7 +394,7 @@
     <value>fileListBox1</value>
   </data>
   <data name="&gt;&gt;fileListBox1.Type" xml:space="preserve">
-    <value>Ujihara.ConcatPDF.FileListBox, ConcatPDFUI, Version=1.4.0.0, Culture=neutral, PublicKeyToken=bd3736a929f259c3</value>
+    <value>Ujihara.ConcatPDF.FileListBox, ConcatPDFUI</value>
   </data>
   <data name="&gt;&gt;fileListBox1.Parent" xml:space="preserve">
     <value>$this</value>

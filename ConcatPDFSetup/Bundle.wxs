@@ -1,0 +1,38 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Bundle Name="ConcatPDF $(ProductVersion)" Manufacturer="Kazuya Ujihara" Version="$(ProductVersion)"
+          UpgradeCode="5D0C2B0E-2F0A-4C0B-8E55-0B7C3C1F6A92" IconSourceFile="..\ConcatPDFW\images\ConcatPDF.ico"
+          HelpUrl="https://kazuyaujihara.github.io/ConcatPDF" AboutUrl="https://kazuyaujihara.github.io/">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LicenseUrl="" />
+    </BootstrapperApplication>
+
+    <!-- Folder shown on the options page. -->
+    <Variable Name="InstallFolder" Type="formatted" Value="[ProgramFiles64Folder]ConcatPDF" bal:Overridable="yes" />
+
+    <util:RegistrySearch Variable="VCRuntimeMinor" Root="HKLM" Key="SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64"
+                         Value="Minor" Bitness="always64" />
+
+    <Chain>
+      <PackageGroupRef Id="NetFx48Web" />
+
+      <!-- Downloaded from Microsoft only when it is missing. PDFLibNet.dll is linked with MSVC 14.52.
+           To update: take the URL https://aka.ms/vc14/vc_redist.x64.exe redirects to, its SHA-512 and its size. -->
+      <ExePackage Id="VCRedistX64" DisplayName="Microsoft Visual C++ v14 Redistributable (x64)"
+                  PerMachine="yes" Permanent="yes" Vital="yes"
+                  DetectCondition="VCRuntimeMinor &gt;= 52" InstallArguments="/install /quiet /norestart">
+        <ExePackagePayload Name="VC_redist.x64.exe" ProductName="Microsoft Visual C++ v14 Redistributable (x64)"
+                           Description="Microsoft Visual C++ v14 Redistributable (x64)" Version="14.52.37025.0" Size="18863152"
+                           Hash="F4CABA86CF681A2CA4F445F4EF6027FFC2F90E6DC31B97373A69C1141BE7BAFD1396A016418CCF7B433F61A7F43051D4123C62011F05B7BC931D02C9C2A94105"
+                           DownloadUrl="https://download.visualstudio.microsoft.com/download/pr/c5d455ba-0384-409f-a5c4-c8faba4b0205/7ACA0477C32519E54D888102ECF02495C8C05F83D61858A73BF75958DDC29835/VC_redist.x64.exe" />
+        <ExitCode Value="1638" Behavior="success" />
+        <ExitCode Value="3010" Behavior="forceReboot" />
+      </ExePackage>
+
+      <MsiPackage Id="ConcatPDFMsi" SourceFile="$(ConcatPDFDeploy.TargetPath)">
+        <MsiProperty Name="INSTALLFOLDER" Value="[InstallFolder]" />
+      </MsiPackage>
+    </Chain>
+  </Bundle>
+</Wix>

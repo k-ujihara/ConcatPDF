@@ -1,0 +1,95 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <!-- The version comes from include\VersionInfo.cs through include\Installer.props.
+       UpgradeCode is the one of the former .vdproj installer, so older versions are replaced. -->
+  <Package Name="ConcatPDF $(ProductVersion)" Manufacturer="Kazuya Ujihara" Version="$(ProductVersion)"
+           UpgradeCode="C8E7126C-B0CA-46C5-AD79-61AC6C913738" Scope="perMachine" Language="1033">
+    <SummaryInformation Description="PDF file concatenation tool." />
+    <!-- 1.4.0 was also shipped as an x86 installer: the same version has to be replaced too. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of ConcatPDF is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <PropertyRef Id="WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED" />
+    <Launch Condition="Installed OR WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED"
+            Message="ConcatPDF requires .NET Framework 4.8 or later. Please run ConcatPDFSetup.exe instead." />
+
+    <!-- PDFLibNet.dll is linked with MSVC 14.52. The value looks like "v14.52.37025.00". -->
+    <Property Id="VCRUNTIMEVERSION">
+      <RegistrySearch Id="VCRuntimeVersion" Root="HKLM" Key="SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64"
+                      Name="Version" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition="Installed OR VCRUNTIMEVERSION &gt;= &quot;v14.52&quot;"
+            Message="ConcatPDF requires Visual C++ v14 Redistributable (x64) 14.52 or later. Please run ConcatPDFSetup.exe instead." />
+
+    <Icon Id="ConcatPDF.ico" SourceFile="..\ConcatPDFW\images\ConcatPDF.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ConcatPDF.ico" />
+    <Property Id="ARPCONTACT" Value="Kazuya Ujihara" />
+    <Property Id="ARPHELPLINK" Value="https://kazuyaujihara.github.io/ConcatPDF" />
+    <Property Id="ARPURLINFOABOUT" Value="https://kazuyaujihara.github.io/" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="ConcatPDF">
+        <Directory Id="JaFolder" Name="ja" />
+        <Directory Id="JaJPFolder" Name="ja-JP" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppMenuFolder" Name="ConcatPDF" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="ConcatPDF">
+      <ComponentGroupRef Id="Programs" />
+      <ComponentGroupRef Id="Resources" />
+      <ComponentGroupRef Id="Documents" />
+      <ComponentRef Id="Shortcuts" />
+    </Feature>
+
+    <!-- Folder selection without a license page, as in the former installer. -->
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <UI>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="99" Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="99" />
+    </UI>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="Programs" Directory="INSTALLFOLDER">
+      <File Id="ConcatPDFW.exe" Source="$(ConcatPDFW.TargetPath)" />
+      <File Source="$(ConcatPDFW.TargetPath).config" />
+      <File Source="$(ConcatPDF.TargetPath)" />
+      <File Source="$(ConcatPDF.TargetPath).config" />
+      <File Source="$(DecryptPDF.TargetPath)" />
+      <File Source="$(DecryptPDF.TargetPath).config" />
+      <File Source="$(SplitPDF.TargetPath)" />
+      <File Source="$(SplitPDF.TargetPath).config" />
+      <File Source="$(ConcatPDFW.TargetDir)ConcatPDFUI.dll" />
+      <File Source="$(ConcatPDFW.TargetDir)LibPDF.dll" />
+      <File Source="$(ConcatPDFW.TargetDir)PDFLibNet.dll" />
+      <File Source="$(ConcatPDFW.TargetDir)itextsharp.dll" />
+    </ComponentGroup>
+
+    <ComponentGroup Id="Resources">
+      <Component Directory="JaFolder"><File Id="ja_W" Source="$(ConcatPDFW.TargetDir)ja\ConcatPDFW.resources.dll" /></Component>
+      <Component Directory="JaFolder"><File Id="ja_UI" Source="$(ConcatPDFW.TargetDir)ja\ConcatPDFUI.resources.dll" /></Component>
+      <Component Directory="JaJPFolder"><File Id="jaJP_W" Source="$(ConcatPDFW.TargetDir)ja-JP\ConcatPDFW.resources.dll" /></Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="Documents" Directory="INSTALLFOLDER">
+      <File Source="..\ConcatPDF-Doc\ConcatPDF-Help.html" />
+      <File Source="..\ConcatPDF-Doc\ConcatPDF-Helpen.html" />
+      <File Source="..\ConcatPDF-Doc\ConcatPDF-Helpja.html" />
+      <File Source="..\ConcatPDF-Doc\ConcatPDF.css" />
+      <File Source="..\ConcatPDF-Doc\ConcatPDF-readme.txt" />
+      <File Source="..\ConcatPDF-Doc\ConcatPDF-History.txt" />
+    </ComponentGroup>
+
+    <Component Id="Shortcuts" Directory="AppMenuFolder" Guid="7B1E0E52-6C1B-4B53-9B0D-6E0B5C0E7A31">
+      <Shortcut Id="GuiShortcut" Name="ConcatPDF (GUI)" Target="[INSTALLFOLDER]ConcatPDFW.exe" WorkingDirectory="INSTALLFOLDER" Icon="ConcatPDF.ico" />
+      <Shortcut Id="HelpShortcut" Name="Help" Target="[INSTALLFOLDER]ConcatPDF-Help.html" WorkingDirectory="INSTALLFOLDER" />
+      <RemoveFolder Id="RemoveAppMenuFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\Ujihara\ConcatPDF\Setup" Name="Shortcuts" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Fragment>
+</Wix>
