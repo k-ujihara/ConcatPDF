@@ -44,7 +44,7 @@ namespace Ujihara.ConcatPDF
                 isPdf = LibPDFTools.GetImageFileType(bytes) == ImageFileType.PDF;
                 if (isPdf)
                 {
-                    LoadPdf(url, ref password);
+                    LoadPdf(url, bytes, ref password);
                     pageCount = pdfDoc.PageCount;
                 }
                 else
@@ -66,7 +66,7 @@ namespace Ujihara.ConcatPDF
             }
         }
 
-        private void LoadPdf(string url, ref byte[] password)
+        private void LoadPdf(string url, byte[] bytes, ref byte[] password)
         {
             byte[] newPassword = password;
             while (true)
@@ -75,7 +75,8 @@ namespace Ujihara.ConcatPDF
                 {
                     if (newPassword != null)
                         pdfDoc.OwnerPassword = iTextSharp.text.pdf.PdfEncodings.ConvertToString(newPassword, iTextSharp.text.pdf.PdfObject.TEXT_PDFDOCENCODING);
-                    if (!pdfDoc.LoadPDF(url))
+                    // PDFLibNet does not close encrypted files opened by their paths.
+                    if (!pdfDoc.LoadPDF(new MemoryStream(bytes)))
                         throw new IOException("Cannot open " + url);
                     password = newPassword;
                     return;
